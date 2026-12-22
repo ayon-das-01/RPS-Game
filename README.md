@@ -35,7 +35,7 @@ RPSGame/
 ├── appsettings.json
 ├── Program.cs
 └── RPSGame.csproj
-```
+
 Getting Started
 Prerequisites
 .NET SDK
