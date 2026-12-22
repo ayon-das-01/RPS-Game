@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPS Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body class="m-0 min-h-screen text-slate-50">
+    <div class="grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_360px]">
+
+        <main class="overflow-y-auto p-6 text-center">
+            <div class="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <h1 id="firstHeader" class="col-start-2 m-0 text-3xl font-bold sm:text-4xl"></h1>
+                <button type="button" id="settingsButton"
+                    class="col-start-3 justify-self-end h-9 w-32 cursor-pointer rounded-full border-none bg-gradient-to-br from-sky-400/35 to-pink-500/30 text-base font-bold text-slate-50 transition hover:brightness-110 active:scale-95">
+                </button>
+            </div>
+
+            <h2 id="secondHeader" class="mt-3 text-2xl font-semibold text-slate-200"></h2>
+            <h2 id="thirdHeader" class="mt-8 mb-4 text-xl font-semibold text-slate-100"></h2>
+
+            <div id="moveButtons" class="flex flex-wrap justify-center gap-4"></div>
+
+            <h2 class="mt-6 text-lg font-semibold break-all">
+                <span id="hmacLabel"></span>
+                <span id="hmacDisplay" class="font-mono text-sm text-sky-300"></span>
+            </h2>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-10">
+                <h2 id="computerMoveHeader"
+                    class="box-border flex min-h-[90px] w-full max-w-[400px] items-center justify-center gap-3 rounded-xl bg-[#2252ba] px-6 py-2 text-2xl font-bold shadow-lg">
+                    <span id="computerMoveLabel" class="whitespace-nowrap text-blue-100/95"></span>
+                    <span id="computerMoveDisplay" class="truncate"></span>
+                </h2>
+                <span id="vsId" class="text-4xl font-bold"></span>
+                <h2 id="userMoveHeader"
+                    class="box-border flex min-h-[90px] w-full max-w-[400px] items-center justify-center gap-3 rounded-xl bg-red-600 px-6 py-2 text-2xl font-bold shadow-lg">
+                    <span id="userMoveLabel" class="whitespace-nowrap text-red-100/95"></span>
+                    <span id="userMoveDisplay" class="truncate"></span>
+                </h2>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-8 sm:gap-14">
+                <h2 class="text-xl font-bold"><span id="resultLabel"></span> <span id="resultDisplay"
+                        class="text-sky-300"></span></h2>
+                <h2 class="text-xl font-bold"><span id="scoreLabel"></span> <span id="scoreDisplay"
+                        class="text-emerald-300">0</span></h2>
+                <button type="button" id="verifyFairButton"
+                    class="h-10 w-36 cursor-pointer rounded-full border-none bg-gradient-to-br from-sky-400/35 to-pink-500/30 text-lg font-bold text-slate-50 transition hover:brightness-110 active:scale-95">
+                </button>
+            </div>
+        </main>
+
+        <aside
+            class="chat-screen box-border flex h-screen flex-col items-center gap-3 overflow-hidden border-l-2 border-slate-800 p-4 text-center">
+            <h2 id="chatbotHeader"
+                class="m-0 box-border w-full rounded-xl border border-slate-50/15 bg-gradient-to-br from-sky-400/35 to-pink-500/30 px-3.5 py-2.5 text-center text-xl font-bold text-slate-50">
+            </h2>
+            <div class="chat-messages flex w-full flex-1 flex-col gap-2.5 overflow-y-auto text-left" id="chatMessages">
+            </div>
+            <div class="chat-composer mt-auto flex w-full shrink-0 items-center">
+                <input type="text" id="typeQuestion"
+                    class="min-h-[34px] min-w-0 flex-1 rounded-2xl border-2 border-black bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none">
+                <button type="button" id="sendButton"
+                    class="ml-1.5 flex h-[30px] w-[50px] shrink-0 cursor-pointer items-center justify-center rounded-r-full border border-slate-50/15 bg-gradient-to-br from-sky-400/35 to-pink-500/30 text-sm font-bold leading-none text-slate-50 transition hover:brightness-110 active:scale-95">
+                    <span class="-translate-y-[0.5px]" id="sendButtonLabel"></span>
+                </button>
+            </div>
+        </aside>
+
+        <aside
+            class="fairScreen is-hidden box-border flex h-screen flex-col items-center gap-3 overflow-hidden border-l-2 border-slate-800 p-4 text-center">
+            <h2 id="verifyDisplayHeader"
+                class="mt-5 rounded-xl bg-gradient-to-br from-sky-400/35 to-pink-500/30 px-3.5 py-2 text-xl font-bold text-slate-50">
+            </h2>
+            <h3 class="text-base font-semibold"><span id="secretKeyLabel"></span> <span id="secretKey"
+                    class="font-mono text-sky-300"></span></h3>
+            <h3 class="text-base font-semibold" id="committedHmacLabel"></h3>
+            <span id="committedHMAC" class="break-all font-mono text-[11px] text-slate-300"></span>
+            <h3 class="text-base font-semibold" id="recomputedHmacLabel"></h3>
+            <span id="recomputedHMAC" class="break-all font-mono text-[11px] text-slate-300"></span>
+            <h3 class="text-base font-semibold"><span id="statusLabel"></span> <span id="status"
+                    class="text-emerald-300"></span></h3>
+            <button type="button" id="fairAskAiButton"
+                class="mt-auto h-8 w-[110px] cursor-pointer rounded-xl border-none bg-gradient-to-br from-sky-400/35 to-pink-500/30 text-base font-bold text-slate-50 transition hover:brightness-110">
+            </button>
+        </aside>
+
+        <aside
+            class="settingsScreen is-hidden box-border flex h-screen flex-col items-center gap-3 overflow-hidden border-l-2 border-slate-800 p-4 text-center">
+            <h2 id="settingsHeader"
+                class="m-0 rounded-full bg-gradient-to-br from-sky-400/35 to-pink-500/30 px-3.5 py-2 text-lg font-bold text-slate-50">
+            </h2>
+            <div class="text-sm font-semibold text-slate-300" id="gameModeLabel"></div>
+            <div class="flex flex-wrap justify-center gap-1.5">
+                <button type="button" id="classicButton"
+                    class="h-[30px] cursor-pointer rounded-full border-none bg-green-600 px-3 text-sm font-bold text-white transition hover:bg-green-500">
+                </button>
+                <button type="button" id="lizardButton"
+                    class="h-[30px] cursor-pointer rounded-full border-none bg-orange-500 px-3 text-sm font-bold text-white transition hover:bg-orange-400">
+                </button>
+                <button type="button" id="extendedButton"
+                    class="h-[30px] cursor-pointer rounded-full border-none bg-red-600 px-3 text-sm font-bold text-white transition hover:bg-red-500">
+                </button>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" id="addmovesButton"
+                    class="cursor-pointer rounded-lg border-none bg-[#2252ba] px-3 py-1.5 text-sm font-semibold text-white transition hover:brightness-110">
+                </button>
+                <button type="button" id="removemovesButton"
+                    class="cursor-pointer rounded-lg border-none bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-500">
+                </button>
+                <button type="button" id="randomizeNamesButton"
+                    class="cursor-pointer rounded-lg border-none bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-amber-500">
+                </button>
+            </div>
+
+            <div id="moveList"
+                class="box-border h-[180px] w-full overflow-y-auto rounded-lg border border-slate-700 p-1.5"></div>
+
+            <button type="button" id="doneButton"
+                class="h-[30px] w-[70px] cursor-pointer rounded-lg border-none bg-gradient-to-br from-sky-400/35 to-pink-500/30 text-[15px] font-bold text-slate-50 transition hover:brightness-110">
+            </button>
+
+            <button type="button" id="settingsAskAiButton"
+                class="mt-auto h-8 w-[110px] cursor-pointer rounded-xl border-none bg-gradient-to-br from-sky-400/35 to-pink-500/30 text-base font-bold text-slate-50 transition hover:brightness-110">
+            </button>
+        </aside>
+    </div>
+
+    <script type="module" src="/js/app.js"></script>
+</body>
+
+</html>
